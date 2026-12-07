@@ -2,64 +2,177 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Flores Amarillas</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#fcf5e3" />
+    <title>Flores Amarillas — Para Rachel</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <!-- Capa de pétalos que cae en el fondo para dar sensación de lluvia suave -->
-    <div class="petals-layer" id="petalsLayer" aria-hidden="true"></div>
+    <main class="scene-stage" aria-label="Escena interactiva de flores amarillas">
+      <!-- Lienzo principal de alta resolución: cielo, colinas, terreno, semilla, brote, copa en corazón y viento -->
+      <canvas id="sceneCanvas" class="scene-canvas" aria-hidden="true"></canvas>
 
-    <button class="love-message" type="button" aria-label="Cambiar el tema de color">Te quiero <span class="heart-emoji" aria-hidden="true">♥</span>.</button>
-    <button class="celebration-message" type="button" aria-label="Abrir el mensaje secreto">Para la chica con la sonrisa más bonita del mundo.</button>
-
-    <!-- Escena principal de la flor inicial y la guía de interacción -->
-    <div class="flower-wrapper" aria-label="Flor amarilla con indicación">
-      <div class="mensaje-indicador">
-        <p class="hint">Para Rachel, toca la flor y deja que florezca la magia ✨</p>
-        <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true" role="img">
-          <path d="M12 3 L12 18 M5 11 L12 18 L19 11" stroke="#FFD700" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-        </svg>
-      </div>
-
-      <div class="flower-container">
-        <button class="flor-contenedor" type="button" aria-label="Hacer florecer una flor amarilla">
-          <img class="flower" src="flor.svg" alt="" />
+      <!-- Mensajes flotantes tras florecer -->
+      <header class="story-hud">
+        <button
+          class="love-message"
+          type="button"
+          aria-label="Cambiar entre tema dorado y tema morado"
+          aria-pressed="false"
+        >
+          <span>Te quiero</span>
+          <span class="heart-emoji" aria-hidden="true">♥</span>
         </button>
+
+        <button
+          class="celebration-message"
+          type="button"
+          aria-label="Abrir el mensaje secreto"
+        >
+          Para la chica con la sonrisa más bonita del mundo.
+        </button>
+      </header>
+
+      <!-- Escena inicial interactiva: flor semilla y guía -->
+      <div class="flower-wrapper" id="introWrapper">
+        <div class="mensaje-indicador" id="introHint">
+          <p class="hint">Para Rachel, toca la flor y deja que florezca la magia ✨</p>
+          <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M12 4 L12 18 M6 12 L12 18 L18 12"
+              stroke="currentColor"
+              stroke-width="2.1"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              fill="none"
+            />
+          </svg>
+        </div>
+
+        <div class="flower-container">
+          <button
+            class="flor-contenedor"
+            id="startFlowerBtn"
+            type="button"
+            aria-label="Tocar la flor para iniciar la animación"
+          >
+            <span class="flower-aura" aria-hidden="true"></span>
+            <img class="flower" id="startFlowerImg" src="flor.svg" alt="" />
+          </button>
+        </div>
       </div>
-    </div>
 
-    <div class="semilla" aria-hidden="true"></div>
+      <!-- Controles mínimos y discretos de reproducción -->
+      <nav class="scene-controls" id="sceneControls" aria-label="Controles de la animación" hidden>
+        <button
+          class="control-btn"
+          id="replayBtn"
+          type="button"
+          aria-label="Repetir animación desde la semilla"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M4 12a8 8 0 1 0 2.34-5.66L4 8.5M4 4v4.5h4.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>Repetir</span>
+        </button>
 
-    <!-- Árbol generado con SVG: tallo, ramas, hojas y copa en forma de corazón -->
-    <svg id="contenedor-arbol" viewBox="0 0 400 900">
-      <!-- Tronco principal que crece con trazo animado -->
-      <path id="tallo-principal" d="M 200 880 C 50 560, 350 310, 200 200" />
+        <button
+          class="control-btn"
+          id="playPauseBtn"
+          type="button"
+          aria-label="Pausar animación"
+        >
+          <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="6.5" y="5" width="4" height="14" rx="1.2" fill="currentColor" />
+            <rect x="13.5" y="5" width="4" height="14" rx="1.2" fill="currentColor" />
+          </svg>
+          <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true" hidden>
+            <path d="M7.5 5.2v13.6L18.5 12z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" />
+          </svg>
+          <span id="playPauseLabel">Pausar</span>
+        </button>
 
-      <!-- Ramas laterales del árbol -->
-      <path class="rama-secundaria" d="M 160 640 C 145 615, 120 585, 98 535" />
-      <path class="rama-secundaria" d="M 235 360 C 260 330, 295 265, 320 260" />
+        <button
+          class="control-btn control-btn--compact"
+          id="speedBtn"
+          type="button"
+          aria-label="Cambiar velocidad de animación, actual 1x"
+        >
+          <span id="speedLabel">1×</span>
+        </button>
 
-      <!-- Hojas que aparecen al crecer el árbol -->
-      <g transform="translate(94, 535) rotate(-45)">
-        <path class="hoja-brote" d="M 0 0 C 8 -10, 14 -22, 0 -34 C -14 -22, -8 -10, 0 0" />
-      </g>
+        <button
+          class="control-btn control-btn--icon"
+          id="soundBtn"
+          type="button"
+          aria-label="Activar sonido ambiental"
+          aria-pressed="false"
+        >
+          <svg class="icon-sound-off" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M11 5L6.5 9H3v6h3.5L11 19V5zM16.5 9.5l4 5M20.5 9.5l-4 5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <svg class="icon-sound-on" viewBox="0 0 24 24" aria-hidden="true" hidden>
+            <path
+              d="M11 5L6.5 9H3v6h3.5L11 19V5zM15.5 8.8a4.8 4.8 0 0 1 0 6.4M18.5 6.2a8.5 8.5 0 0 1 0 11.6"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+      </nav>
 
-      <g transform="translate(325, 250) rotate(35)">
-        <path class="hoja-brote" d="M 0 0 C -8 -10, -14 -22, 0 -34 C 14 -22, 8 -10, 0 0" />
-      </g>
+      <!-- Estado anunciado discretamente para tecnologías de asistencia -->
+      <p class="visually-hidden" id="sceneStatus" aria-live="polite"></p>
+    </main>
 
-      <!-- Grupo donde se generan dinámicamente las flores del corazón -->
-      <g id="copa-corazon" aria-hidden="true"></g>
-    </svg>
+    <!-- Diálogo nativo modal para el mensaje secreto -->
+    <dialog id="secretDialog" class="secret-dialog" closedby="any" aria-labelledby="modal-title">
+      <div class="modal-card">
+        <button class="modal-close" id="modalCloseBtn" type="button" aria-label="Cerrar">×</button>
+        <p class="modal-kicker">Un pequeño secreto</p>
+        <h1 id="modal-title" class="modal-title">Introduce la contraseña</h1>
+        <p id="modal-text" class="modal-text">Solo quien conoce el corazón puede entrar.</p>
 
-    <!-- Línea del suelo que se expande cuando la semilla cae -->
-    <div class="linea-suelo" aria-hidden="true"></div>
+        <form class="password-form" id="passwordForm">
+          <label class="visually-hidden" for="secret-password">Contraseña</label>
+          <input
+            id="secret-password"
+            class="password-input"
+            type="password"
+            placeholder="Una fecha especial tal vez..."
+            autocomplete="off"
+            autofocus
+          />
+          <button class="password-button" type="submit">Entrar</button>
+        </form>
 
-    <!-- Script principal que gestiona interacciones y animaciones -->
+        <p class="modal-error" id="modalError" aria-live="polite"></p>
+      </div>
+    </dialog>
+
     <script src="script.js"></script>
   </body>
 </html>
